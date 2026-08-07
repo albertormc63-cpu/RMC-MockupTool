@@ -593,6 +593,50 @@ select {
   white-space: nowrap;
 }
 
+.summary-breakdown {
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  background: var(--panel-2);
+}
+
+.summary-breakdown > span {
+  color: var(--muted-2);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.summary-breakdown-rows {
+  display: grid;
+  gap: 4px;
+}
+
+.summary-breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 18px;
+  color: var(--text);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.summary-breakdown-row strong,
+.summary-breakdown-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-breakdown-row span {
+  color: var(--muted);
+}
+
 /* =========================================================
    Log de Consola
    Replica el patron visual del panel RMC Optimizador.

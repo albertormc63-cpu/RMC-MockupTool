@@ -12,6 +12,7 @@ Resolucion:
 
 ```text
 STANDARD/<MASCULINO|FEMENINO>/<Linea> <Ciudad> <Equipo> <Home|Away>.pdf
+STANDARD/MASCULINO/<Linea> <Ciudad> <Equipo> <Home|Away> Shorts.pdf
 INDIGENOUS HERITAGE/<Linea> <Ciudad> <Equipo> IH.pdf
 THROWBACK/<Linea> <Ciudad> <Equipo> TB.pdf
 STARS STRIPES/PLL-GBF.pdf
@@ -27,6 +28,7 @@ Las variantes especiales se identifican desde `rmc_nike_style_variants`; el CEP 
 ## Anotacion
 
 Personalizadas estampa fecha del titulo, WO, Style, piezas, talla y firma.
+En `A1500`/`Y1500` usa el acomodo de shorts: datos superiores para fecha/WO/talla/piezas y Style/firma en la zona inferior de la mockup.
 
 Genericas estampa fecha de `Emb`, WO, Roster, Style, piezas y firma.
 

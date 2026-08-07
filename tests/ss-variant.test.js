@@ -6,6 +6,8 @@ const {
   MODE_SAMPLES,
   buildMockupPath,
   buildSamplesOutputPath,
+  getBulkSignaturePosition,
+  getBulkTextPosition,
   readExcelBuffer,
   selectJobRows,
   summarizeExcel,
@@ -109,7 +111,9 @@ const sheet = XLSX.utils.aoa_to_sheet([
   ["173842", "A1500JR", "79236-26", "10", "PLL Philadelphia Waterdogs JR Champ Shorts", "3-JUL"],
   ["173843", "Y1500JR", "79237-26", "11", "PLL California Redwoods JR Champ Shorts", "3-JUL"],
   ["173831", "A1000", "79232-26", "24", "Utah-Archers-Home-Fields-5.jpg", "3-JUL"],
-  ["173832", "Y1000", "79233-26", "36", "New-York-Atlas-Away-Baptiste-9.jpg", "3-JUL"]
+  ["173832", "Y1000", "79233-26", "36", "New-York-Atlas-Away-Baptiste-9.jpg", "3-JUL"],
+  ["173844", "A1500H", "79239-26", "14", "Boston-Cannons-Home-Fields-5.jpg", "3-JUL"],
+  ["173845", "Y1500A", "79240-26", "15", "Boston-Cannons-Away-Baptiste-9.jpg", "3-JUL"]
 ]);
 XLSX.utils.book_append_sheet(workbook, sheet, "Hoja1");
 
@@ -124,6 +128,8 @@ const adultJrChampShorts = excel.rows[6];
 const youthJrChampShorts = excel.rows[7];
 const standardHome = excel.rows[8];
 const standardAway = excel.rows[9];
+const standardAdultShortsHome = excel.rows[10];
+const standardYouthShortsAway = excel.rows[11];
 const summary = summarizeExcel(excel);
 const allStarSelection = selectJobRows(excel.rows, {
   styles: ["A1000"],
@@ -224,5 +230,21 @@ assert.strictEqual(standardAway.variant, "STANDARD");
 assert.strictEqual(standardAway.version, "Away");
 assert.strictEqual(standardAway.teamInfo.nickname, "Atlas");
 assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, standardAway).endsWith("STANDARD/MASCULINO/PLL New York Atlas Away.pdf"), true);
+
+assert.strictEqual(standardAdultShortsHome.variant, "STANDARD");
+assert.strictEqual(standardAdultShortsHome.version, "Home");
+assert.strictEqual(standardAdultShortsHome.garmentType, "shorts");
+assert.strictEqual(standardAdultShortsHome.teamInfo.nickname, "Cannons");
+assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, standardAdultShortsHome).endsWith("STANDARD/MASCULINO/PLL Boston Cannons Home Shorts.pdf"), true);
+assert.deepStrictEqual(getBulkTextPosition(standardAdultShortsHome).style, { x: 2.02, y: 1.80 });
+assert.deepStrictEqual(getBulkTextPosition(standardAdultShortsHome).qty, { x: 3.00, y: 6.60 });
+assert.deepStrictEqual(getBulkSignaturePosition(standardAdultShortsHome), { x: 5.00, y: 1.30 });
+
+assert.strictEqual(standardYouthShortsAway.variant, "STANDARD");
+assert.strictEqual(standardYouthShortsAway.version, "Away");
+assert.strictEqual(standardYouthShortsAway.garmentType, "shorts");
+assert.strictEqual(standardYouthShortsAway.teamInfo.nickname, "Cannons");
+assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, standardYouthShortsAway).endsWith("STANDARD/MASCULINO/PLL Boston Cannons Away Shorts.pdf"), true);
+assert.deepStrictEqual(getBulkTextPosition(standardYouthShortsAway).size, { x: 0.58, y: 6.89 });
 
 console.log("ss-variant.test.js OK");

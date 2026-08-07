@@ -23,6 +23,8 @@
   const summaryStyles = document.getElementById("summaryStyles");
   const summarySizes = document.getElementById("summarySizes");
   const summaryVariants = document.getElementById("summaryVariants");
+  const summaryBreakdown = document.getElementById("summaryBreakdown");
+  const summaryBreakdownRows = document.getElementById("summaryBreakdownRows");
   const maxLogLines = 180;
 
   const runtime = createRuntime();
@@ -30,6 +32,7 @@
   let excelSummary = null;
   let incrementalValidation = null;
   let incrementalValidationSignature = "";
+  let summaryBreakdownData = [];
 
   installConsoleLog();
   setLog("Selecciona un Excel para revisar datos.");
@@ -468,6 +471,7 @@
       ].filter(Boolean).join("\n"));
       updateSummary({
         rows: result.selectedRows || result.rows || 0,
+        breakdown: result.breakdownBySize || [],
         filters: selectedFilters
       });
     } catch (error) {
@@ -606,6 +610,7 @@
       if (!silent) setLog(formatValidationLog(incrementalValidation, "Validacion incremental lista."), getValidationLogClass(incrementalValidation));
       updateSummary({
         rows: incrementalValidation.faltantes,
+        breakdown: incrementalValidation.breakdownBySize || [],
         filters: selectedFilters
       });
       return incrementalValidation;
@@ -626,6 +631,8 @@
   function markValidationStale() {
     incrementalValidation = null;
     incrementalValidationSignature = "";
+    summaryBreakdownData = [];
+    renderSummaryBreakdown();
   }
 
   function getValidationSignature(selectedFilters) {
@@ -658,14 +665,42 @@
       "Styles: " + (result.styles || []).join(", "),
       getSelectedMode() === "samples" ? "" : "Tallas: " + (result.sizes || []).join(", "),
       "Variantes: " + (result.variants || []).join(", "),
+      "",
+      "Faltantes por talla:",
+      ...formatBreakdownLines(result.breakdownBySize || []),
+      "",
+      "Faltantes por style/talla:",
+      ...formatBreakdownLines(result.breakdownByStyleSize || []),
       "Salida: " + result.out,
       "",
-      "Primeros estados:",
-      ...(result.items || []).slice(0, 20).map(formatValidationItem),
+      "Estados accionables:",
+      ...getActionableValidationItems(result.items || []).slice(0, 30).map(formatValidationItem),
+      "",
+      "Ultimos estados del Excel:",
+      ...(result.items || []).slice(-20).map(formatValidationItem),
       result.conflictos ? "" : "",
       result.conflictos ? "Primeros conflictos:" : "",
       ...(result.items || []).filter((item) => item.estado === "CONFLICTO").slice(0, 10).map(formatValidationItem)
     ].filter(Boolean).join("\n");
+  }
+
+  function getActionableValidationItems(items) {
+    return (items || []).filter((item) => item.estado !== "YA_CREADO" || item.error);
+  }
+
+  function formatBreakdownLines(rows) {
+    if (!rows || !rows.length) return ["Sin desglose."];
+
+    return rows.map((row) => [
+      row.label,
+      "total " + row.total,
+      "faltan " + row.faltantes,
+      row.yaCreados ? "creados " + row.yaCreados : "",
+      row.archivosSinRegistro ? "archivo sin registro " + row.archivosSinRegistro : "",
+      row.registradosSinArchivo ? "registrado sin archivo " + row.registradosSinArchivo : "",
+      row.conflictos ? "conflictos " + row.conflictos : "",
+      row.pendientesImpresion ? "pendientes impresion " + row.pendientesImpresion : ""
+    ].filter(Boolean).join(" | "));
   }
 
   function formatValidationItem(item) {
@@ -818,6 +853,9 @@
 
   function updateSummary(overrides) {
     const values = overrides || {};
+    if (Object.prototype.hasOwnProperty.call(values, "breakdown")) {
+      summaryBreakdownData = values.breakdown || [];
+    }
     const filtersValue = values.filters || {
       styles: allStyles.checked ? [] : collectChecked("style"),
       sizes: getSelectedMode() === "samples" || allSizes.checked ? [] : collectChecked("size"),
@@ -834,6 +872,34 @@
     summaryStyles.textContent = allStyles.checked ? "Todos" : getCountLabel(filtersValue.styles, "style");
     summarySizes.textContent = getSelectedMode() === "samples" ? "No aplica" : allSizes.checked ? "Todas" : getCountLabel(filtersValue.sizes, "talla");
     summaryVariants.textContent = allVariants.checked ? "Todas" : getCountLabel(filtersValue.variants, "variante");
+    renderSummaryBreakdown();
+  }
+
+  function renderSummaryBreakdown() {
+    if (!summaryBreakdown || !summaryBreakdownRows) return;
+
+    const visibleRows = getSelectedMode() === "samples" ? [] : (summaryBreakdownData || []).filter((row) => row.total);
+    summaryBreakdown.hidden = visibleRows.length === 0;
+    summaryBreakdownRows.innerHTML = "";
+
+    visibleRows.forEach((row) => {
+      const item = document.createElement("div");
+      const label = document.createElement("strong");
+      const count = document.createElement("span");
+
+      item.className = "summary-breakdown-row";
+      label.textContent = row.label;
+      count.textContent = [
+        row.faltantes + "/" + row.total,
+        row.registradosSinArchivo ? "RSF " + row.registradosSinArchivo : "",
+        row.archivosSinRegistro ? "ASR " + row.archivosSinRegistro : "",
+        row.conflictos ? "CONF " + row.conflictos : ""
+      ].filter(Boolean).join(" · ");
+
+      item.appendChild(label);
+      item.appendChild(count);
+      summaryBreakdownRows.appendChild(item);
+    });
   }
 
   function getCountLabel(values, singular) {

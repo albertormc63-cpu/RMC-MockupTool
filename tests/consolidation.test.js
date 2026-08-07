@@ -1,5 +1,16 @@
 const assert = require("assert");
-const { MODE_BULK, formatBulkSizeValue, getBulkQtyX, parseLpRequestId, selectJobRows } = require("../src/generate");
+const {
+  MODE_BULK,
+  STATE_CREATED,
+  STATE_FILE_WITHOUT_RECORD,
+  STATE_MISSING,
+  STATE_RECORD_WITHOUT_FILE,
+  buildValidationBreakdown,
+  formatBulkSizeValue,
+  getBulkQtyX,
+  parseLpRequestId,
+  selectJobRows
+} = require("../src/generate");
 
 const shared = {
   shipOrder: "5484880",
@@ -42,6 +53,42 @@ assert.strictEqual(
   parseLpRequestId("request id is Zebra_RMC-123 (1 file(s))"),
   "Zebra_RMC-123",
   "La impresion debe conservar el job id que devuelve CUPS."
+);
+
+const breakdown = buildValidationBreakdown([
+  { size: "SML", estado: STATE_MISSING, registroExiste: false, impreso: false },
+  { size: "SML", estado: STATE_CREATED, registroExiste: true, impreso: false },
+  { size: "XLG", estado: STATE_RECORD_WITHOUT_FILE, registroExiste: true, impreso: true },
+  { size: "XLG", estado: STATE_FILE_WITHOUT_RECORD, registroExiste: false, impreso: false }
+], function (item) { return item.size; }, "SIN TALLA");
+
+assert.deepStrictEqual(
+  breakdown,
+  [
+    {
+      label: "SML",
+      total: 2,
+      faltantes: 1,
+      yaCreados: 1,
+      archivosSinRegistro: 0,
+      registradosSinArchivo: 0,
+      conflictos: 0,
+      impresos: 0,
+      pendientesImpresion: 1
+    },
+    {
+      label: "XLG",
+      total: 2,
+      faltantes: 0,
+      yaCreados: 0,
+      archivosSinRegistro: 1,
+      registradosSinArchivo: 1,
+      conflictos: 0,
+      impresos: 1,
+      pendientesImpresion: 0
+    }
+  ],
+  "La validacion debe poder reportar faltantes e inconsistencias por talla."
 );
 
 console.log("consolidation.test.js OK");

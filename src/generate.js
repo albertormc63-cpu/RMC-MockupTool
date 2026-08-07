@@ -46,6 +46,21 @@ const BULK_SIGNATURE_POSITION = { x: 0.75, y: 2.05 };
 const BULK_QTY_X = 0.80;
 const BULK_SIZE_WRAP_COUNT = 3;
 const BULK_SIZE_LINE_HEIGHT = 0.26;
+const BULK_TEXT_POSITION = {
+  date: { x: BULK_TEXT_X, y: 7.38 },
+  wo: { x: BULK_TEXT_X, y: 7.10 },
+  style: { x: BULK_TEXT_X, y: 6.78 },
+  qty: { y: 4.04 },
+  size: { y: 2.50 }
+};
+const BULK_SHORTS_TEXT_POSITION = {
+  date: BULK_TEXT_POSITION.date,
+  wo: BULK_TEXT_POSITION.wo,
+  size: { x: BULK_TEXT_X, y: 6.89 },
+  style: { x: 2.02, y: 1.80 },
+  qty: { x: 3.00, y: 6.60 }
+};
+const BULK_SHORTS_SIGNATURE_POSITION = { x: 5.00, y: 1.30 };
 const SAMPLES_SIGNATURE_POSITION = { x: 2.50, y: 1.88 };
 const SAMPLES_TEXT_POSITION = {
   date: { x: 0.58, y: 7.38 },
@@ -676,12 +691,14 @@ function buildMockupPath(mockupsRoot, order) {
   }
 
   if (order.variant === "IH") {
+    const isShorts = order.garmentType === "shorts";
+
     return path.join(
       mockupsRoot,
       "INDIGENOUS HERITAGE",
-      `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} IH.pdf`
+      `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} IH${isShorts ? " Shorts" : ""}.pdf`
     );
-  }
+  } 
 
   if (order.variant === "TB") {
     return path.join(
@@ -695,11 +712,13 @@ function buildMockupPath(mockupsRoot, order) {
     return "";
   }
 
+  const isStandardShorts = order.garmentType === "shorts";
+
   return path.join(
     mockupsRoot,
     "STANDARD",
     order.line === "PLL" ? "MASCULINO" : "FEMENINO",
-    `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} ${order.version}.pdf`
+    `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} ${order.version}${isStandardShorts ? " Shorts" : ""}.pdf`
   );
 }
 
@@ -710,45 +729,47 @@ async function annotatePdf({ mockupPath, outputPath, order, dateText, fontPath, 
   const page = pdf.getPages()[0];
   const font = await loadPreferredFont(pdf, fontPath);
   const boldFont = font;
+  const positions = getBulkTextPosition(order);
 
   drawText(page, `WO# ${order.wo}`.toUpperCase(), {
-    x: BULK_TEXT_X,
-    y: 7.10,
+    x: positions.wo.x,
+    y: positions.wo.y,
     size: 18,
     font: boldFont
   });
 
   drawText(page, order.style.toUpperCase(), {
-    x: BULK_TEXT_X,
-    y: 6.78,
+    x: positions.style.x,
+    y: positions.style.y,
     size: 18,
     font: boldFont
   });
 
   drawText(page, dateText.toUpperCase(), {
-    x: BULK_TEXT_X,
-    y: 7.38,
+    x: positions.date.x,
+    y: positions.date.y,
     size: 12,
     font,
     color: DATE_COLOR
   });
 
   drawQty(page, String(order.qty || 1), {
-    x: getBulkQtyX(order),
-    y: 4.04,
+    x: positions.qty.x,
+    y: positions.qty.y,
+    tracking: positions.qty.tracking,
     numberFont: boldFont,
     suffixFont: font
   });
 
   drawMultilineText(page, getBulkSizeText(order).toUpperCase(), {
-    x: getSizeTextX(order),
-    y: 2.50,
+    x: positions.size.x,
+    y: positions.size.y,
     size: 18,
     font: boldFont,
     lineHeight: BULK_SIZE_LINE_HEIGHT
   });
 
-  await drawSignature(pdf, page, signaturePath, BULK_SIGNATURE_POSITION);
+  await drawSignature(pdf, page, signaturePath, getBulkSignaturePosition(order));
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, await pdf.save());
@@ -814,6 +835,22 @@ function getSamplesTextPosition(order) {
 
 function getSamplesSignaturePosition(order) {
   return isShortsOrder(order) ? SAMPLES_SHORTS_SIGNATURE_POSITION : SAMPLES_SIGNATURE_POSITION;
+}
+
+function getBulkTextPosition(order) {
+  if (isShortsOrder(order)) return BULK_SHORTS_TEXT_POSITION;
+
+  return {
+    date: BULK_TEXT_POSITION.date,
+    wo: BULK_TEXT_POSITION.wo,
+    style: BULK_TEXT_POSITION.style,
+    qty: Object.assign({}, BULK_TEXT_POSITION.qty, { x: getBulkQtyX(order) }),
+    size: Object.assign({}, BULK_TEXT_POSITION.size, { x: getSizeTextX(order) })
+  };
+}
+
+function getBulkSignaturePosition(order) {
+  return isShortsOrder(order) ? BULK_SHORTS_SIGNATURE_POSITION : BULK_SIGNATURE_POSITION;
 }
 
 function isShortsOrder(order) {
@@ -1187,11 +1224,50 @@ function validateSelectedJob(job, options) {
     conflictos: counts[STATE_CONFLICT] || 0,
     impresos,
     pendientesImpresion,
+    breakdownBySize: buildValidationBreakdown(items, function (item) { return item.size || item.talla; }, "SIN TALLA"),
+    breakdownByStyleSize: buildValidationBreakdown(items, function (item) {
+      return [item.styleFamily || item.style, item.size || item.talla].filter(Boolean).join(" / ");
+    }, "SIN STYLE / SIN TALLA"),
     items,
     styles: uniqueSorted(job.rows.map(function (row) { return getStyleFamily(row.style); })),
     sizes: uniqueSorted(job.rows.map(function (row) { return row.size; })),
     variants: uniqueSorted(job.rows.map(getVariantFilterValue))
   };
+}
+
+function buildValidationBreakdown(items, getLabel, fallbackLabel) {
+  const groups = new Map();
+
+  (items || []).forEach(function (item) {
+    const label = clean(getLabel(item)) || fallbackLabel;
+    const existing = groups.get(label) || {
+      label,
+      total: 0,
+      faltantes: 0,
+      yaCreados: 0,
+      archivosSinRegistro: 0,
+      registradosSinArchivo: 0,
+      conflictos: 0,
+      impresos: 0,
+      pendientesImpresion: 0
+    };
+
+    existing.total++;
+
+    if (item.estado === STATE_MISSING) existing.faltantes++;
+    if (item.estado === STATE_CREATED) existing.yaCreados++;
+    if (item.estado === STATE_FILE_WITHOUT_RECORD) existing.archivosSinRegistro++;
+    if (item.estado === STATE_RECORD_WITHOUT_FILE) existing.registradosSinArchivo++;
+    if (item.estado === STATE_CONFLICT) existing.conflictos++;
+    if (item.registroExiste && item.impreso) existing.impresos++;
+    if (item.estado === STATE_CREATED && !item.impreso) existing.pendientesImpresion++;
+
+    groups.set(label, existing);
+  });
+
+  return Array.from(groups.values()).sort(function (a, b) {
+    return a.label.localeCompare(b.label);
+  });
 }
 
 function buildValidationItem(job, order, index) {
@@ -1399,6 +1475,8 @@ async function generateMockups(options) {
     selectedRows: filteredRows.length,
     totalRows: excel.rows.length,
     validation,
+    breakdownBySize: validation.breakdownBySize || [],
+    breakdownByStyleSize: validation.breakdownByStyleSize || [],
     styles: uniqueSorted(rows.map(function (row) { return getStyleFamily(row.style); })),
     sizes: uniqueSorted(rows.map(function (row) { return row.size; })),
     variants: uniqueSorted(rows.map(getVariantFilterValue))
@@ -1923,10 +2001,13 @@ module.exports = {
   STATE_RECORD_WITHOUT_FILE,
   STATE_CONFLICT,
   buildMockupPath,
+  buildValidationBreakdown,
   buildOutputPath,
   buildSamplesOutputPath,
   getJobOutputRoot,
   formatBulkSizeValue,
+  getBulkTextPosition,
+  getBulkSignaturePosition,
   getBulkQtyX,
   parseLpRequestId,
   selectJobRows,
