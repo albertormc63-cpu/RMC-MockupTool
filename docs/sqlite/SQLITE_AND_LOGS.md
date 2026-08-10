@@ -16,7 +16,15 @@ No modificar `rmcop_nike_runs`, `rmcop_nike_items` ni otras tablas `rmcop_nike_*
 
 ## Catalogo Compartido De Variantes
 
-`rmc_nike_style_variants` es una tabla compartida de catalogo. Este CEP la lee para reconocer variantes activas de Genericas y resolver disenos especiales.
+`rmc_nike_style_variants` es una tabla compartida de catalogo administrada desde RMC Control Center. Este CEP no escribe esa tabla: exporta sus registros activos a `src/config/styleVariantReserve.json` y usa esa reserva local para reconocer variantes activas de Genericas, aliases de equipo y patrones de mockups.
+
+La reserva se refresca manualmente despues de dar de alta o ajustar variantes:
+
+```bash
+npm run sync:variants
+```
+
+Durante el uso normal del panel, SQLite no se consulta para variantes; se usa el JSON local para que la validacion sea estable y no bloquee la UI.
 
 Columnas de mockup agregadas con autorizacion operativa:
 

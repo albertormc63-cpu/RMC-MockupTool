@@ -1,6 +1,6 @@
 # RMC MockupTool - Estado Actual
 
-Última revisión: 2026-06-22
+Última revisión: 2026-08-10
 
 ## Qué Es
 
@@ -13,7 +13,7 @@ Es repo hermano de `RMCOp-Nike`, pero no comparte código, tablas ni reglas de e
 | UI               | Modo interno | Excel válido                  | Herramienta SQLite             |
 | ---------------- | ------------ | ----------------------------- | ------------------------------ |
 | `Personalizadas` | `bulk`       | token `OD`                    | `RMC MockupTool Personalizada` |
-| `Genericas`      | `samples`    | token `ST` + variantes activas de `rmc_nike_style_variants` | `RMC MockupTool Genericas`     |
+| `Genericas`      | `samples`    | token `ST` + variantes activas en `src/config/styleVariantReserve.json` | `RMC MockupTool Genericas`     |
 
 ## Flujo Principal
 
@@ -63,6 +63,18 @@ No tocar:
 rmcop_nike_runs
 rmcop_nike_items
 rmcop_nike_git_commits
+```
+
+Catalogo compartido:
+
+```text
+rmc_nike_style_variants -> src/config/styleVariantReserve.json
+```
+
+La tabla se administra desde RMC Control Center. MockupTool usa el JSON local durante la operacion normal y se refresca con:
+
+```bash
+npm run sync:variants
 ```
 
 ## Checks

@@ -29,10 +29,12 @@ Leer:
 ```text
 docs/processes/EXCEL_AND_CONSOLIDATION.md
 src/generate.js
+src/variantCatalog.js
+src/config/styleVariantReserve.json
 tests/consolidation.test.js
 ```
 
-Incluye validacion del nombre, formatos OD y ST/IH/TB/AS, equipos, variantes, multitalle, claves y fecha de embarque.
+Incluye validacion del nombre, formatos OD y ST/variantes activas, equipos, aliases de Team/Color, variantes, multitalle, claves y fecha de embarque.
 
 ## Validacion / Estados / Generacion
 

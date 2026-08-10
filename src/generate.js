@@ -119,8 +119,6 @@ const JR_CHAMPIONSHIP_BY_GARMENT = {
   }
 };
 
-const SPECIAL_VARIANT_SUFFIXES = ["SS", "AS", "JR", "IH", "TB"];
-
 function parseArgs(argv) {
   const args = {
     excel: DEFAULT_EXCEL,
@@ -496,7 +494,7 @@ function normalizeSampleRow(cells, sourceRow, columns) {
   const version = inferVersion(style) || inferVersionFromColor(color);
   const garmentType = inferGarmentType(style);
   const variantLabel = getVariantLabel({ style, variant, garmentType });
-  const teamInfo = inferTeam(color, line);
+  const teamInfo = inferTeam(color, line, variant);
   const designInfo = inferDesign(color, variant, line);
 
   return {
@@ -535,7 +533,7 @@ function normalizeOrderRow(cells, sourceRow) {
   const version = inferVersion(style) || inferVersionFromColor(color);
   const garmentType = inferGarmentType(style);
   const variantLabel = getVariantLabel({ style, variant, garmentType });
-  const teamInfo = inferTeam(color, line);
+  const teamInfo = inferTeam(color, line, variant);
   const designInfo = inferDesign(color, variant, line);
 
   return {
@@ -562,7 +560,7 @@ function parseStyle(style) {
   const normalized = cleanUpper(style);
   const match = normalized.match(/^([AY])([0-9]{4})([A-Z]*)$/);
   const suffix = match ? match[3] : "";
-  const specialSuffix = SPECIAL_VARIANT_SUFFIXES.find(function (candidate) {
+  const specialSuffix = variantCatalog.getSpecialVariantCodes().find(function (candidate) {
     return suffix === candidate;
   });
 
@@ -642,12 +640,7 @@ function inferLineFromColor(color) {
 
 function inferVariantFromColor(color) {
   const normalized = cleanUpper(color);
-  if (variantCatalog.findDesign("SS", normalized)) return "SS";
-  if (normalized.indexOf("ALL STAR") !== -1 || normalized.indexOf(" ALLSTARS") !== -1) return "AS";
-  if (normalized.indexOf("JR CHAMP") !== -1 || normalized.indexOf("JR. CHAMP") !== -1) return "JR";
-  if (normalized.indexOf("INDIGENOUS") !== -1 || normalized.indexOf(" IH") !== -1) return "IH";
-  if (normalized.indexOf("THROWBACK") !== -1) return "TB";
-  return "STANDARD";
+  return variantCatalog.findVariantCodeFromValue(normalized) || "STANDARD";
 }
 
 function inferDesign(color, variant, line) {
@@ -655,9 +648,13 @@ function inferDesign(color, variant, line) {
   return variant ? variantCatalog.findDesign(variant, color, { line }) : null;
 }
 
-function inferTeam(color, line) {
+function inferTeam(color, line, variant) {
   const normalized = cleanUpper(color);
   const source = line === "WLL" ? femaleTeams : maleTeams;
+  const catalogTeam = variantCatalog.findTeam(color, { line, variantCode: variant });
+
+  if (catalogTeam) return catalogTeam;
+
   const key = Object.keys(source).find(function (token) {
     return normalized.indexOf(token) !== -1;
   });
@@ -689,6 +686,9 @@ function buildMockupPath(mockupsRoot, order) {
       `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} ${jrInfo.mockupSuffix}.pdf`
     );
   }
+
+  const catalogMockupPath = variantCatalog.buildVariantMockupPath(mockupsRoot, order);
+  if (catalogMockupPath) return catalogMockupPath;
 
   if (order.variant === "IH") {
     const isShorts = order.garmentType === "shorts";

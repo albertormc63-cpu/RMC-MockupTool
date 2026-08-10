@@ -5,7 +5,7 @@
 Los codigos se reconocen como tokens aislados, no como fragmentos dentro de otras palabras.
 
 - Personalizadas requiere `OD`.
-- Genericas requiere `ST` o una variante activa de `rmc_nike_style_variants` aplicable a Genericas, por ejemplo `IH`, `TB`, `AS`, `SS` o `JR`.
+- Genericas requiere `ST` o una variante activa en la reserva local exportada desde `rmc_nike_style_variants`, por ejemplo `IH`, `TB`, `AS`, `SS` o `JR`.
 - `NIKE OD 26 JUN.xlsx` es valido en Personalizadas.
 - `NIKE ST 17 JUL.xlsx` es valido en Genericas.
 - Un OD seleccionado en Genericas se bloquea.
@@ -59,13 +59,16 @@ Una fila se conserva si contiene WO, Style, Roster o Color/Equipo.
 - Sufijo `JR`: JR Championship. En `A1000JR`/`Y1000JR` se muestra como `JR Champ`; en `A1500JR`/`Y1500JR` se muestra como `JR Champ Shorts`.
 - Sufijo `H`: Standard Home.
 - Sufijo `A`: Standard Away.
-- En Genericas, linea y variante tambien pueden inferirse desde Color/Equipo.
+- Los sufijos especiales activos se toman de `src/config/styleVariantReserve.json`, generado desde `rmc_nike_style_variants`.
+- En Genericas, linea y variante tambien pueden inferirse desde Color/Equipo mediante `variant_code`, `variant_name`, `design_code`, `design_name`, `aliases` y nombres de mockup de la reserva.
 
 ### Equipos Reconocidos
 
 PLL: Archers, Atlas, Cannons, Chaos, Outlaws, Whipsnakes, Waterdogs y Redwoods.
 
 WLL: Guard, Palms, Charm y Charging.
+
+La resolucion principal de equipo usa la reserva exportada desde `rmc_nike_style_variants`, incluyendo `team_code`, `team_market`, `team_mascot`, `file_team_name` y `aliases`. Esto permite detectar entradas operativas de `Team / Color` como `X008 OD Rdwd Riptide`, `X006 OD WPSN Bayhawk` o `X007 OD WD Barrage` sin agregar reglas duras nuevas.
 
 Si no se puede resolver linea, equipo, variante o version Standard, no existe una ruta valida de mockup y el item se reporta como mockup faltante durante la generacion.
 

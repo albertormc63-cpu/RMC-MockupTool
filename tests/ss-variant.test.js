@@ -16,6 +16,54 @@ const {
 
 variantCatalog.__setRowsForTesting([
   {
+    variant_code: "A",
+    variant_name: "Away",
+    is_official_team: 1,
+    team_code: "X006",
+    team_name: "OD Whipsnakes",
+    team_market: "Maryland",
+    team_mascot: "Whipsnakes",
+    file_team_name: "Maryland Whipsnakes",
+    aliases: "Maryland; Whipsnakes; OD Whipsnakes; X006; Bayhawk; WPSN",
+    liga: "PLL",
+    mockup_folder: "STANDARD/MASCULINO",
+    mockup_file_pattern: "PLL Maryland Whipsnakes Away.pdf",
+    mockup_source_type: "pdf",
+    mockup_status: "ready_pdf"
+  },
+  {
+    variant_code: "A",
+    variant_name: "Away",
+    is_official_team: 1,
+    team_code: "X007",
+    team_name: "OD Waterdogs",
+    team_market: "Philadelphia",
+    team_mascot: "Waterdogs",
+    file_team_name: "Philadelphia Waterdogs",
+    aliases: "Philadelphia; Waterdogs; OD Waterdogs; X007; Barrage; WD",
+    liga: "PLL",
+    mockup_folder: "STANDARD/MASCULINO",
+    mockup_file_pattern: "PLL Philadelphia Waterdogs Away.pdf",
+    mockup_source_type: "pdf",
+    mockup_status: "ready_pdf"
+  },
+  {
+    variant_code: "A",
+    variant_name: "Away",
+    is_official_team: 1,
+    team_code: "X008",
+    team_name: "OD Redwoods",
+    team_market: "California",
+    team_mascot: "Redwoods",
+    file_team_name: "California Redwoods",
+    aliases: "California; Redwoods; OD Redwoods; X008; Riptide; Rdwd",
+    liga: "PLL",
+    mockup_folder: "STANDARD/MASCULINO",
+    mockup_file_pattern: "PLL California Redwoods Away.pdf",
+    mockup_source_type: "pdf",
+    mockup_status: "ready_pdf"
+  },
+  {
     variant_code: "SS",
     variant_name: "Special / Foundation Designs",
     requires_design_code: 1,
@@ -43,6 +91,14 @@ variantCatalog.__setRowsForTesting([
     variant_code: "JR",
     variant_name: "JR Championship",
     aliases: "JR Championship; Jr.Champ; Jr Champ; JR Champ"
+  },
+  {
+    variant_code: "TB",
+    variant_name: "Throwback",
+    mockup_folder: "THROWBACK",
+    mockup_file_pattern: "{liga} {file_team_name} TB.pdf",
+    mockup_source_type: "pdf",
+    mockup_status: "pattern_pdf"
   },
   {
     variant_code: "AS",
@@ -98,6 +154,7 @@ const modeValidation = validateExcelMode("NIKE SS 3 JUL.xlsx", "samples");
 assert.strictEqual(modeValidation.valid, true, "SS debe ser un codigo valido de Genericas.");
 assert.strictEqual(validateExcelMode("NIKE JR 3 JUL.xlsx", "samples").valid, true, "JR activo en BD debe cargar en Genericas.");
 assert.strictEqual(validateExcelMode("NIKE AS 3 JUL.xlsx", "samples").valid, true, "AS activo en BD debe cargar en Genericas.");
+assert.strictEqual(validateExcelMode("NIKE TB 3 JUL.xlsx", "samples").valid, true, "TB activo en reserva debe cargar en Genericas.");
 
 const workbook = XLSX.utils.book_new();
 const sheet = XLSX.utils.aoa_to_sheet([
@@ -130,6 +187,17 @@ const standardHome = excel.rows[8];
 const standardAway = excel.rows[9];
 const standardAdultShortsHome = excel.rows[10];
 const standardYouthShortsAway = excel.rows[11];
+const throwbackWorkbook = XLSX.utils.book_new();
+const throwbackSheet = XLSX.utils.aoa_to_sheet([
+  ["x"],
+  ["24 JULIO"],
+  ["SHIP O", "WO#", "Style", "Team / Color", "Size", "Pzs", "Last Name", "#"],
+  ["5546414", "175390", "A1000TB", "X008 OD Rdwd Riptide", "XLG", "1", "Kirst", "15"],
+  ["5546414", "175391", "A1000TB", "X006 OD WPSN Bayhawk", "XLG", "1", "Spallina", "22"],
+  ["5546414", "175392", "A1000TB", "X007 OD WD Barrage", "XLG", "1", "Lewis", "7"]
+]);
+XLSX.utils.book_append_sheet(throwbackWorkbook, throwbackSheet, "Hoja1");
+const throwbackRows = readExcelBuffer(XLSX.write(throwbackWorkbook, { type: "buffer", bookType: "xlsx" }), "bulk").rows;
 const summary = summarizeExcel(excel);
 const allStarSelection = selectJobRows(excel.rows, {
   styles: ["A1000"],
@@ -246,5 +314,20 @@ assert.strictEqual(standardYouthShortsAway.garmentType, "shorts");
 assert.strictEqual(standardYouthShortsAway.teamInfo.nickname, "Cannons");
 assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, standardYouthShortsAway).endsWith("STANDARD/MASCULINO/PLL Boston Cannons Away Shorts.pdf"), true);
 assert.deepStrictEqual(getBulkTextPosition(standardYouthShortsAway).size, { x: 0.58, y: 6.89 });
+
+assert.deepStrictEqual(
+  throwbackRows.map(function (row) { return row.teamInfo.nickname; }),
+  ["Riptide", "Bayhawk", "Barrage"],
+  "TB debe resolver nicknames alternos desde aliases del catalogo."
+);
+assert.deepStrictEqual(
+  throwbackRows.map(function (row) { return buildMockupPath(DEFAULT_MOCKUPS, row).replace(DEFAULT_MOCKUPS + "/", ""); }),
+  [
+    "THROWBACK/PLL California Riptide TB.pdf",
+    "THROWBACK/PLL Maryland Bayhawk TB.pdf",
+    "THROWBACK/PLL Philadelphia Barrage TB.pdf"
+  ],
+  "TB debe construir mockups desde el patron del catalogo."
+);
 
 console.log("ss-variant.test.js OK");

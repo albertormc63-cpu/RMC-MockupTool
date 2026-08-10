@@ -23,7 +23,7 @@ JR CHAMPIONSHIP/PLL <Ciudad> <Equipo> JR Champ Shorts.pdf
 ```
 
 Si no puede resolverse linea, equipo, variante, design_code o version Standard, el pedido se reporta como mockup faltante.
-Las variantes especiales se identifican desde `rmc_nike_style_variants`; el CEP usa `design_code`, `aliases`, `liga`, `mockup_folder`, `mockup_file_pattern` y `mockup_source_type` de la BD para resolver `SS` y `AS`. `JR` usa el codigo activo de la BD para habilitar Genericas y resuelve los PDFs de `JR CHAMPIONSHIP` segun equipo y tipo de prenda.
+Las variantes especiales se identifican desde `src/config/styleVariantReserve.json`, exportado desde `rmc_nike_style_variants`. El CEP usa `variant_code`, `variant_name`, `design_code`, `aliases`, `liga`, `mockup_folder`, `mockup_file_pattern`, `mockup_source_type` y datos de equipo para resolver `SS`, `AS`, `IH` y `TB`. `JR` usa el codigo activo de la reserva para habilitar Genericas y resuelve los PDFs de `JR CHAMPIONSHIP` segun equipo y tipo de prenda.
 
 ## Anotacion
 

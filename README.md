@@ -9,7 +9,7 @@ Comparte la base SQLite central con otras herramientas RMC, pero usa codigo, tab
 | Seccion UI | Modo interno | Excel admitido | Herramienta SQLite |
 | --- | --- | --- | --- |
 | `Personalizadas` | `bulk` | token `OD` | `RMC MockupTool Personalizada` |
-| `Genericas` | `samples` | tokens `ST`, `IH`, `TB`, `AS` | `RMC MockupTool Genericas` |
+| `Genericas` | `samples` | token `ST` + variantes activas en reserva local | `RMC MockupTool Genericas` |
 
 No usar `Por lote`, `Genericas Muestras` ni `RMC MockupTool Por Lote` en registros nuevos.
 
@@ -52,10 +52,12 @@ Carpeta CEP:
 
 ```bash
 npm install
+npm run sync:variants
 npm run check
 ```
 
-`npm run check` valida sintaxis de `src/generate.js`, `src/history.js` y `js/app.js`, y ejecuta la regresion de consolidacion multitalle en `tests/consolidation.test.js`.
+`npm run check` valida sintaxis de los modulos principales, el catalogo de variantes y el script de sync; tambien ejecuta las regresiones de consolidacion, variantes y raiz de salida.
+`npm run sync:variants` actualiza `src/config/styleVariantReserve.json` desde `rmc_nike_style_variants`; correlo despues de agregar o editar variantes desde RMC Control Center.
 
 El uso CLI y sus opciones se documentan en [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md).
 

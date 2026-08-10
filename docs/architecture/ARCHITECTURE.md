@@ -10,6 +10,9 @@ js/CSInterface.js          Bridge CEP de Adobe
 js/app.js                  Estado UI, selectores, filtros y acciones
 src/generate.js            Excel, consolidacion, PDFs, validacion e impresion
 src/history.js             SQLite compartido, migraciones y logs JSON
+src/variantCatalog.js      Reserva local de variantes y resolucion de aliases/mockups
+src/config/styleVariantReserve.json Cache exportado de rmc_nike_style_variants
+scripts/sync-style-variant-reserve.js Exporta variantes activas desde SQLite
 tests/consolidation.test.js Regresion de consolidacion multitalle
 assets/                    Marca visual
 ```
@@ -64,10 +67,12 @@ Carpeta CEP esperada:
 
 ```bash
 npm install
+npm run sync:variants
 npm run check
 ```
 
-`npm run check` valida sintaxis de `src/generate.js`, `src/history.js` y `js/app.js`, y ejecuta `tests/consolidation.test.js`.
+`npm run check` valida sintaxis de los modulos principales, el catalogo de variantes y el script de sync; tambien ejecuta las regresiones de consolidacion, variantes y raiz de salida.
+`npm run sync:variants` lee `rmc_nike_style_variants` desde la SQLite central y actualiza `src/config/styleVariantReserve.json`; debe correrse despues de agregar o editar variantes desde RMC Control Center.
 
 El comando `npm run generate` ejecuta el motor por CLI con rutas predeterminadas. Opciones soportadas:
 
