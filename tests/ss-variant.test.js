@@ -101,6 +101,15 @@ variantCatalog.__setRowsForTesting([
     mockup_status: "pattern_pdf"
   },
   {
+    variant_code: "IH",
+    variant_name: "Indigenous Heritage",
+    aliases: "IH; Indigenous Heritage",
+    mockup_folder: "INDIGENOUS HERITAGE",
+    mockup_file_pattern: "{liga} {file_team_name} IH.pdf",
+    mockup_source_type: "pdf",
+    mockup_status: "pattern_pdf"
+  },
+  {
     variant_code: "AS",
     variant_name: "All Star",
     design_code: "AS-F-TA",
@@ -194,7 +203,11 @@ const throwbackSheet = XLSX.utils.aoa_to_sheet([
   ["SHIP O", "WO#", "Style", "Team / Color", "Size", "Pzs", "Last Name", "#"],
   ["5546414", "175390", "A1000TB", "X008 OD Rdwd Riptide", "XLG", "1", "Kirst", "15"],
   ["5546414", "175391", "A1000TB", "X006 OD WPSN Bayhawk", "XLG", "1", "Spallina", "22"],
-  ["5546414", "175392", "A1000TB", "X007 OD WD Barrage", "XLG", "1", "Lewis", "7"]
+  ["5546414", "175392", "A1000TB", "X007 OD WD Barrage", "XLG", "1", "Lewis", "7"],
+  ["5546414", "175393", "A1500TB", "X008 OD Rdwd Riptide", "XLG", "1", "Kirst", "15"],
+  ["5546414", "175394", "Y1500TB", "X007 OD WD Barrage", "SML", "1", "Lewis", "7"],
+  ["5546414", "175395", "A1500IH", "X006 OD WPSN Bayhawk", "XLG", "1", "Spallina", "22"],
+  ["5546414", "175396", "Y1500IH", "X008 OD Rdwd Riptide", "SML", "1", "Kirst", "15"]
 ]);
 XLSX.utils.book_append_sheet(throwbackWorkbook, throwbackSheet, "Hoja1");
 const throwbackRows = readExcelBuffer(XLSX.write(throwbackWorkbook, { type: "buffer", bookType: "xlsx" }), "bulk").rows;
@@ -316,7 +329,7 @@ assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, standardYouthShortsAway).end
 assert.deepStrictEqual(getBulkTextPosition(standardYouthShortsAway).size, { x: 0.58, y: 6.89 });
 
 assert.deepStrictEqual(
-  throwbackRows.map(function (row) { return row.teamInfo.nickname; }),
+  throwbackRows.slice(0, 3).map(function (row) { return row.teamInfo.nickname; }),
   ["Riptide", "Bayhawk", "Barrage"],
   "TB debe resolver nicknames alternos desde aliases del catalogo."
 );
@@ -325,9 +338,13 @@ assert.deepStrictEqual(
   [
     "THROWBACK/PLL California Riptide TB.pdf",
     "THROWBACK/PLL Maryland Bayhawk TB.pdf",
-    "THROWBACK/PLL Philadelphia Barrage TB.pdf"
+    "THROWBACK/PLL Philadelphia Barrage TB.pdf",
+    "THROWBACK/PLL California Riptide TB Shorts.pdf",
+    "THROWBACK/PLL Philadelphia Barrage TB Shorts.pdf",
+    "INDIGENOUS HERITAGE/PLL Maryland Bayhawk IH Shorts.pdf",
+    "INDIGENOUS HERITAGE/PLL California Riptide IH Shorts.pdf"
   ],
-  "TB debe construir mockups desde el patron del catalogo."
+  "TB/IH debe construir mockups desde el patron del catalogo y respetar shorts."
 );
 
 console.log("ss-variant.test.js OK");

@@ -5,6 +5,7 @@ const path = require("path");
 const childProcess = require("child_process");
 const XLSX = require("xlsx");
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+const { drawOrderBarcode } = require("./barcode");
 const history = require("./history");
 const variantCatalog = require("./variantCatalog");
 
@@ -722,7 +723,7 @@ function buildMockupPath(mockupsRoot, order) {
   );
 }
 
-async function annotatePdf({ mockupPath, outputPath, order, dateText, fontPath, signaturePath }) {
+async function annotatePdf({ mockupPath, outputPath, order, dateText, fechaEmbarque, fontPath, signaturePath }) {
   // Las coordenadas llegan en pulgadas desde abajo/izquierda. PDF usa puntos.
   const bytes = fs.readFileSync(mockupPath);
   const pdf = await PDFDocument.load(bytes);
@@ -770,12 +771,13 @@ async function annotatePdf({ mockupPath, outputPath, order, dateText, fontPath, 
   });
 
   await drawSignature(pdf, page, signaturePath, getBulkSignaturePosition(order));
+  await drawOrderBarcode(pdf, page, order, fechaEmbarque);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, await pdf.save());
 }
 
-async function annotateSamplesPdf({ mockupPath, outputPath, order, fontPath, signaturePath }) {
+async function annotateSamplesPdf({ mockupPath, outputPath, order, fechaEmbarque, fontPath, signaturePath }) {
   // Genericas usa otro acomodo: roster arriba, style a media pagina y PZ abajo.
   const bytes = fs.readFileSync(mockupPath);
   const pdf = await PDFDocument.load(bytes);
@@ -824,6 +826,7 @@ async function annotateSamplesPdf({ mockupPath, outputPath, order, fontPath, sig
   });
 
   await drawSignature(pdf, page, signaturePath, getSamplesSignaturePosition(order));
+  await drawOrderBarcode(pdf, page, order, fechaEmbarque);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, await pdf.save());
@@ -1437,6 +1440,7 @@ async function generateMockups(options) {
       outputPath,
       order,
       dateText: excel.dateText,
+      fechaEmbarque: mode === MODE_SAMPLES ? normalizeFechaEmbarque(order.shipDate) : job.fechaEmbarque,
       fontPath: options.font,
       signaturePath
     });

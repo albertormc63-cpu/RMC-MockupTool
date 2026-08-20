@@ -14,7 +14,9 @@ Resolucion:
 STANDARD/<MASCULINO|FEMENINO>/<Linea> <Ciudad> <Equipo> <Home|Away>.pdf
 STANDARD/MASCULINO/<Linea> <Ciudad> <Equipo> <Home|Away> Shorts.pdf
 INDIGENOUS HERITAGE/<Linea> <Ciudad> <Equipo> IH.pdf
+INDIGENOUS HERITAGE/<Linea> <Ciudad> <Equipo> IH Shorts.pdf
 THROWBACK/<Linea> <Ciudad> <Equipo> TB.pdf
+THROWBACK/<Linea> <Ciudad> <Equipo> TB Shorts.pdf
 STARS STRIPES/PLL-GBF.pdf
 STARS STRIPES/PLL-NSF.pdf
 ALL STARS/<PLL|WLL> All Star Game <Home|Away>.pdf
@@ -31,6 +33,22 @@ Personalizadas estampa fecha del titulo, WO, Style, piezas, talla y firma.
 En `A1500`/`Y1500` usa el acomodo de shorts: datos superiores para fecha/WO/talla/piezas y Style/firma en la zona inferior de la mockup.
 
 Genericas estampa fecha de `Emb`, WO, Roster, Style, piezas y firma.
+
+## Codigo De Barras
+
+La generacion de codigo de barras esta preparada pero apagada por default con `ENABLE_ORDER_BARCODES = false` en `src/barcode.js`. Cuando esa bandera se cambia a `true`, cada PDF generado incrusta un codigo de barras Code 128 como PNG en memoria con el valor:
+
+```text
+WO-Style-Pzs-Emb
+```
+
+Ejemplo:
+
+```text
+176513-A2000A-2-14/8
+```
+
+El PNG se genera en memoria con `bwip-js` y se incrusta en el PDF con `pdf-lib`; no se guarda ningun archivo temporal durante la generacion. La posicion es distancia `7 in` y altura `1.3921 in`. La caja objetivo del barcode es `3 in` por `0.6507 in`.
 
 Fuente preferida:
 

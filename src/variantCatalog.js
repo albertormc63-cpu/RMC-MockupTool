@@ -402,7 +402,7 @@ function normalizeTeam(row, value, criteria) {
   const team = clean(row.team_market);
   let nickname = clean(row.team_mascot);
 
-  if (variantCode === "TB") {
+  if (variantCode === "TB" || variantCode === "IH") {
     nickname = inferCatalogNicknameFromValue(value, row) || nickname;
   }
 
@@ -442,7 +442,9 @@ function buildVariantMockupPath(mockupsRoot, order) {
 
   let filePattern = applyMockupPattern(rule.mockup_file_pattern, order);
 
-  if (cleanUpper(order && order.variant) === "IH" && (order && order.garmentType) === "shorts" && !/\bShorts\.pdf$/i.test(filePattern)) {
+  if (["IH", "TB"].indexOf(cleanUpper(order && order.variant)) !== -1 &&
+      (order && order.garmentType) === "shorts" &&
+      !/\bShorts\.pdf$/i.test(filePattern)) {
     filePattern = filePattern.replace(/\.pdf$/i, " Shorts.pdf");
   }
 

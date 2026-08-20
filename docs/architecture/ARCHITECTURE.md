@@ -9,6 +9,7 @@ css/styles.css             Tema visual compacto RMC
 js/CSInterface.js          Bridge CEP de Adobe
 js/app.js                  Estado UI, selectores, filtros y acciones
 src/generate.js            Excel, consolidacion, PDFs, validacion e impresion
+src/barcode.js             Code 128 como PNG en memoria para PDFs
 src/history.js             SQLite compartido, migraciones y logs JSON
 src/variantCatalog.js      Reserva local de variantes y resolucion de aliases/mockups
 src/config/styleVariantReserve.json Cache exportado de rmc_nike_style_variants
@@ -24,6 +25,7 @@ El panel requiere Node habilitado dentro de CEP. No usa navegador externo ni ser
 - `xlsx`: lectura de Excel.
 - `pdf-lib`: edicion y escritura PDF.
 - `@pdf-lib/fontkit`: soporte de fuente embebida.
+- `bwip-js`: generacion de codigos de barras Code 128.
 
 ## Responsabilidades Logicas
 

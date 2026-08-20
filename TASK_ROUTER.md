@@ -58,6 +58,7 @@ Leer:
 docs/processes/PDF_OUTPUT_AND_NAMING.md
 docs/processes/VALIDATION_AND_GENERATION.md
 src/generate.js
+src/barcode.js
 ```
 
 ## Impresion

@@ -3,7 +3,7 @@
   "source": {
     "table": "rmc_nike_style_variants",
     "dbPath": "/Users/rmlsub1/Documents/RMC - CEP/RMC_BD/RMC_CEP.sqlite",
-    "syncedAt": "2026-08-10T15:01:03.663Z"
+    "syncedAt": "2026-08-13T22:18:31.389Z"
   },
   "variants": [
     {
@@ -230,7 +230,9 @@
         "Carolina",
         "Chaos",
         "OD Chaos",
-        "X004"
+        "X004",
+        "Hounds",
+        "Hound"
       ],
       "liga": "PLL",
       "mockupFolder": "STANDARD/MASCULINO",
@@ -679,7 +681,9 @@
         "Carolina",
         "Chaos",
         "OD Chaos",
-        "X004"
+        "X004",
+        "Hounds",
+        "Hound"
       ],
       "liga": "PLL",
       "mockupFolder": "STANDARD/MASCULINO",
