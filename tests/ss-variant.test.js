@@ -170,6 +170,8 @@ const sheet = XLSX.utils.aoa_to_sheet([
   ["WO", "Style", "Roster", "QTY", "Color", "Emb"],
   ["173833", "A1000SS", "79229-26", "250", "79405-26 PLL-GBF.jpg", "3-JUL"],
   ["173829", "A1000SS", "79230-26", "48", "79406-26 PLL-NSF.jpg", "3-JUL"],
+  ["173846", "A1500SS", "79241-26", "16", "79407-26 PLL-GBF Shorts.jpg", "3-JUL"],
+  ["173847", "Y1500SS", "79242-26", "17", "79408-26 PLL-NSF Shorts.jpg", "3-JUL"],
   ["173830", "A1000AS", "79231-26", "12", "Team A", "3-JUL"],
   ["173834", "A1000AS", "79238-26", "13", "Team B", "3-JUL"],
   ["173840", "A1000JR", "79234-26", "8", "PLL Utah Archers JR Champ", "3-JUL"],
@@ -186,16 +188,18 @@ XLSX.utils.book_append_sheet(workbook, sheet, "Hoja1");
 const excel = readExcelBuffer(XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }), "samples");
 const greenBeret = excel.rows[0];
 const navySeal = excel.rows[1];
-const allStarTeamA = excel.rows[2];
-const allStarTeamB = excel.rows[3];
-const adultJrChamp = excel.rows[4];
-const youthJrChamp = excel.rows[5];
-const adultJrChampShorts = excel.rows[6];
-const youthJrChampShorts = excel.rows[7];
-const standardHome = excel.rows[8];
-const standardAway = excel.rows[9];
-const standardAdultShortsHome = excel.rows[10];
-const standardYouthShortsAway = excel.rows[11];
+const adultGreenBeretShorts = excel.rows[2];
+const youthNavySealShorts = excel.rows[3];
+const allStarTeamA = excel.rows[4];
+const allStarTeamB = excel.rows[5];
+const adultJrChamp = excel.rows[6];
+const youthJrChamp = excel.rows[7];
+const adultJrChampShorts = excel.rows[8];
+const youthJrChampShorts = excel.rows[9];
+const standardHome = excel.rows[10];
+const standardAway = excel.rows[11];
+const standardAdultShortsHome = excel.rows[12];
+const standardYouthShortsAway = excel.rows[13];
 const throwbackWorkbook = XLSX.utils.book_new();
 const throwbackSheet = XLSX.utils.aoa_to_sheet([
   ["x"],
@@ -240,6 +244,14 @@ assert.strictEqual(
   buildSamplesOutputPath("/tmp/out", navySeal),
   "/tmp/out/A1000/3-JUL/79230-26 - PLL Navy SEAL Foundation - A1000SS - 48pz.pdf"
 );
+
+assert.strictEqual(adultGreenBeretShorts.variant, "SS");
+assert.strictEqual(adultGreenBeretShorts.garmentType, "shorts");
+assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, adultGreenBeretShorts).endsWith("STARS STRIPES/PLL-GBF Shorts.pdf"), true);
+
+assert.strictEqual(youthNavySealShorts.variant, "SS");
+assert.strictEqual(youthNavySealShorts.garmentType, "shorts");
+assert.strictEqual(buildMockupPath(DEFAULT_MOCKUPS, youthNavySealShorts).endsWith("STARS STRIPES/PLL-NSF Shorts.pdf"), true);
 
 assert.strictEqual(allStarTeamA.variant, "AS");
 assert.strictEqual(allStarTeamA.designInfo.code, "AS-M-TA");

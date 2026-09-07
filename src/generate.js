@@ -669,7 +669,10 @@ function buildMockupPath(mockupsRoot, order) {
   }
 
   if (order.designInfo) {
-    const designMockupPath = variantCatalog.buildDesignMockupPath(mockupsRoot, order.designInfo);
+    let designMockupPath = variantCatalog.buildDesignMockupPath(mockupsRoot, order.designInfo);
+    if (order.variant === "SS" && order.garmentType === "shorts") {
+      designMockupPath = designMockupPath.replace(/\.pdf$/i, " Shorts.pdf");
+    }
     if (designMockupPath) return designMockupPath;
   }
 
@@ -701,6 +704,14 @@ function buildMockupPath(mockupsRoot, order) {
     );
   } 
 
+  if (order.variant === "SS") {
+      const isShorts = order.garmentType === "shorts";
+      return path.join(
+        mockupsRoot,
+        "STARS STRIPES",
+        `${order.line} ${order.teamInfo.team} ${order.teamInfo.nickname} SS${isShorts ? " Shorts" : ""}.pdf`
+      );
+  }
   if (order.variant === "TB") {
     return path.join(
       mockupsRoot,

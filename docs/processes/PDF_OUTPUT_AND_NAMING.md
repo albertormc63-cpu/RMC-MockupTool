@@ -19,6 +19,8 @@ THROWBACK/<Linea> <Ciudad> <Equipo> TB.pdf
 THROWBACK/<Linea> <Ciudad> <Equipo> TB Shorts.pdf
 STARS STRIPES/PLL-GBF.pdf
 STARS STRIPES/PLL-NSF.pdf
+STARS STRIPES/PLL-GBF Shorts.pdf
+STARS STRIPES/PLL-NSF Shorts.pdf
 ALL STARS/<PLL|WLL> All Star Game <Home|Away>.pdf
 JR CHAMPIONSHIP/PLL <Ciudad> <Equipo> JR Champ.pdf
 JR CHAMPIONSHIP/PLL <Ciudad> <Equipo> JR Champ Shorts.pdf

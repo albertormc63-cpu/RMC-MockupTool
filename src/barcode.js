@@ -1,5 +1,8 @@
 const bwipjs = require("bwip-js");
 
+//196652--A1500H-1-CP-11/9 -> Nike
+//178328-80799.26-T1625Y-5-R-18/9 -> 27/Rapid
+
 const INCH = 72;
 // Cambiar a true solo cuando se apruebe generar maquetas con codigo de barras.
 const ENABLE_ORDER_BARCODES = false;
