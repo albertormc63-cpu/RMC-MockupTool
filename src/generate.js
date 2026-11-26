@@ -20,6 +20,11 @@ try {
 const INCH = 72;
 const FONT_COLOR = rgb(0x31 / 255, 0x27 / 255, 0x83 / 255);
 const DATE_COLOR = rgb(0xa9 / 255, 0x1e / 255, 0x2f / 255);
+const PROCESSED_LEGEND_COLOR = rgb(0x1d / 255, 0x1d / 255, 0x1b / 255);
+const PROCESSED_LEGEND = "MAQUETA PROCESADA POR RMC MOCKUPTOOL/ ING. ALBERTO GARCIA";
+const PROCESSED_LEGEND_POSITION = { x: 4.25, y: 0.15 };
+const PROCESSED_LEGEND_SIZE = 10;
+const PROCESSED_LEGEND_LINE_HEIGHT = 10;
 
 const DEFAULT_EXCEL = "/Volumes/Fullsize/TO PRINT/LISTAS ON DEMAND/NIKE OD 12 JUNIO.xlsx";
 const DEFAULT_MOCKUPS = "/Volumes/Fullsize/PATRONES ACOMODADOS PARA ROLLO/NIKE LACROSSE/RMCOp-NIKE/ASSETS/MOCKUPS";
@@ -783,6 +788,7 @@ async function annotatePdf({ mockupPath, outputPath, order, dateText, fechaEmbar
 
   await drawSignature(pdf, page, signaturePath, getBulkSignaturePosition(order));
   await drawOrderBarcode(pdf, page, order, fechaEmbarque);
+  drawProcessedLegend(page, font);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, await pdf.save());
@@ -838,6 +844,7 @@ async function annotateSamplesPdf({ mockupPath, outputPath, order, fechaEmbarque
 
   await drawSignature(pdf, page, signaturePath, getSamplesSignaturePosition(order));
   await drawOrderBarcode(pdf, page, order, fechaEmbarque);
+  drawProcessedLegend(page, font);
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, await pdf.save());
@@ -988,6 +995,28 @@ function drawText(page, text, options) {
     size: options.size,
     font: options.font,
     color: options.color || FONT_COLOR
+  });
+}
+
+function drawProcessedLegend(page, font) {
+  // X es el inicio izquierdo del bloque. Y es su base para mantener los dos renglones dentro de la página.
+  const lines = PROCESSED_LEGEND.split("/").map(function (line) {
+    return line.trim();
+  });
+  const widestLineWidth = Math.max.apply(null, lines.map(function (line) {
+    return font.widthOfTextAtSize(line, PROCESSED_LEGEND_SIZE);
+  }));
+
+  lines.forEach(function (text, index) {
+    const width = font.widthOfTextAtSize(text, PROCESSED_LEGEND_SIZE);
+
+    page.drawText(text, {
+      x: (PROCESSED_LEGEND_POSITION.x * INCH) + ((widestLineWidth - width) / 2),
+      y: (PROCESSED_LEGEND_POSITION.y * INCH) + ((1 - index) * PROCESSED_LEGEND_LINE_HEIGHT),
+      size: PROCESSED_LEGEND_SIZE,
+      font,
+      color: PROCESSED_LEGEND_COLOR
+    });
   });
 }
 
@@ -2004,6 +2033,10 @@ module.exports = {
   DEFAULT_ALDRICH_FONT,
   DEFAULT_SIGNATURES_DIR,
   DEFAULT_PRINT_OPTIONS,
+  PROCESSED_LEGEND,
+  PROCESSED_LEGEND_POSITION,
+  PROCESSED_LEGEND_SIZE,
+  PROCESSED_LEGEND_LINE_HEIGHT,
   DESIGNERS,
   PRINT_ORDER_EXCEL,
   PRINT_ORDER_STACK,
